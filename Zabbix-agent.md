@@ -18,17 +18,17 @@ _**General Notes:**_
 
 * Ubuntu 16.04/16.10      
  ```shell
- sudo apt-get install wget make gcc
+ sudo apt-get install tar wget make gcc
  ```  
 
 * RHEL 6.8/7.1/7.2/7.3 
  ```shell
- sudo yum install wget make gcc     
+ sudo yum install tar wget make gcc     
  ``` 
 
 * SLES 11-SP4/12/12-SP1/12-SP2
  ```shell   
- sudo zypper install wget make gcc    
+ sudo zypper install tar wget make gcc    
  ```     
 
 ##Step 2: Download and install Zabbix agent  
@@ -37,6 +37,7 @@ _**General Notes:**_
  cd /<source_root>/
  wget http://sourceforge.net/projects/zabbix/files/ZABBIX%20Latest%20Stable/3.2.1/zabbix-3.2.1.tar.gz/download
  tar -xvf download
+ tar -xvf zabbix-3.2.1.tar.gz (for SLES 11-SP4)
  cd /<source_root>/zabbix-3.2.1
  sudo ./configure --enable-agent
  make
