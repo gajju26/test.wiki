@@ -4,7 +4,7 @@ Below versions of Zabbix agent are available in respective distributions at the 
 
 *    Ubuntu 16.04/16.10 has `2.4.7`
 
-The instructions provided below specify the steps to build Zabbix agent version 3.2.1 on the IBM z Systems for RHEL 6.8/7.1/7.2/7.3, SLES 11-SP4/12/12-SP1/12-SP2, Ubuntu 16.04/16.10.
+The instructions provided below specify the steps to build Zabbix agent version 3.2.1 on the IBM z Systems for RHEL 6.8/7.1/7.2/7.3, SLES 12/12-SP1/12-SP2, Ubuntu 16.04/16.10.
 
 _**General Notes:**_ 	 
 
@@ -36,10 +36,10 @@ _**General Notes:**_
  ```shell
  cd /<source_root>/
  wget http://sourceforge.net/projects/zabbix/files/ZABBIX%20Latest%20Stable/3.2.1/zabbix-3.2.1.tar.gz/download
- tar -xvf download
+ tar -xvf download (for RHEL 6.8/7.1/7.2/7.3, SLES 11-SP4/12/12-SP1/12-SP2, Ubuntu 16.04/16.10)
  tar -xvf zabbix-3.2.1.tar.gz (for SLES 11-SP4)
  cd /<source_root>/zabbix-3.2.1
- sudo ./configure --enable-agent
+ ./configure --enable-agent
  make
  sudo make install
  ```
