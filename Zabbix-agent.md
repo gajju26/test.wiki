@@ -4,7 +4,7 @@ Below versions of Zabbix agent are available in respective distributions at the 
 
 *    Ubuntu 16.04/16.10 has `2.4.7`
 
-The instructions provided below specify the steps to build Zabbix agent version 3.2.1 on the IBM z Systems for RHEL 6.8/7.1/7.2/7.3, SLES 12/12-SP1/12-SP2, Ubuntu 16.04/16.10.
+The instructions provided below specify the steps to build Zabbix agent version 3.2.1 on the IBM z Systems for RHEL 6.8/7.1/7.2/7.3, SLES 11-SP4/12/12-SP1/12-SP2, Ubuntu 16.04/16.10.
 
 _**General Notes:**_ 	 
 
@@ -62,6 +62,12 @@ _**General Notes:**_
  ```shell
  zabbix_agentd            
  ```	
+_**Notes:**_  If you get error " cannot open "/tmp/zabbix_agentd.log" ", change file permissions of Zabbix agent log file
+
+   ```shell
+   sudo chmod +766 /tmp/zabbix_agentd.log
+   ```
+
 * Verify the installed Zabbix agent version with the following command:
 
  ```shell
