@@ -62,7 +62,7 @@ _**General Notes:**_
  ```shell
  zabbix_agentd            
  ```	
-_**Notes:**_  If you get error " cannot open "/tmp/zabbix_agentd.log" ", change file permissions of Zabbix agent log file
+_**Note:**_  If you get an error " cannot open "/tmp/zabbix_agentd.log" ", change file permissions of Zabbix agent log file and start Zabbix agent again
 
    ```shell
    sudo chmod +766 /tmp/zabbix_agentd.log
