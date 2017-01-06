@@ -16,11 +16,6 @@ _**General Notes:**_
 ##Step 1: Install dependencies  
 
 
-* Ubuntu 16.04/16.10      
- ```shell
- sudo apt-get install tar wget make gcc
- ```  
-
 * RHEL 6.8/7.1/7.2/7.3 
  ```shell
  sudo yum install tar wget make gcc     
@@ -29,14 +24,19 @@ _**General Notes:**_
 * SLES 11-SP4/12/12-SP1/12-SP2
  ```shell   
  sudo zypper install tar wget make gcc    
- ```     
+ ```    
+ 
+* Ubuntu 16.04/16.10      
+ ```shell
+ sudo apt-get install tar wget make gcc
+ ```  
 
 ##Step 2: Download and install Zabbix agent  
 
  ```shell
  cd /<source_root>/
  wget http://sourceforge.net/projects/zabbix/files/ZABBIX%20Latest%20Stable/3.2.1/zabbix-3.2.1.tar.gz/download
- tar -xvf download (for RHEL 6.8/7.1/7.2/7.3, SLES 11-SP4/12/12-SP1/12-SP2, Ubuntu 16.04/16.10)
+ tar -xvf download (for RHEL 6.8/7.1/7.2/7.3, SLES 12/12-SP1/12-SP2, Ubuntu 16.04/16.10)
  tar -xvf zabbix-3.2.1.tar.gz (for SLES 11-SP4)
  cd /<source_root>/zabbix-3.2.1
  ./configure --enable-agent
@@ -60,6 +60,7 @@ _**General Notes:**_
 
 * Start Zabbix agent  
  ```shell
+ export PATH=$PATH:/usr/local/sbin/
  zabbix_agentd            
  ```	
 _**Note:**_  If you get an error " cannot open "/tmp/zabbix_agentd.log" ", change file permissions of Zabbix agent log file and start Zabbix agent again
