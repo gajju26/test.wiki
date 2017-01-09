@@ -14,12 +14,12 @@ _**General Notes:**_
 ### Step 1: Install the dependencies 
 
  * Ubuntu 16.04
+    
+ _**Note:** Set JAVA_HOME to your defined java path. Also set JAVA_HOME/bin to PATH variable properly._
 	
 	*  With IBM JDK   
 
 	   Download IBM Java 8 sdk binary from [IBM Java 8](http://www.ibm.com/developerworks/java/jdk/linux/download.html) and follow the instructions as per given in the link.  
-
-    	_**Note:** Set JAVA_HOME to your defined java path. Also set JAVA_HOME/bin to PATH variable properly._
 
 			sudo apt-get update
 			sudo apt-get install -y git wget maven tar make gcc ant
@@ -30,7 +30,15 @@ _**General Notes:**_
 			sudo apt-get install -y git openjdk-8-jdk wget maven tar make gcc ant
 			
 
-### Step 2: Build and install HBase
+### Step 2: Set Environment Variable( for IBM java only)
+   
+   To start HBase shell and there are some test cases which require `HADOOP_USER_NAME` environment variable set 
+
+   ```
+      export HADOOP_USER_NAME="hadoop"
+   ```
+
+### Step 3: Build and install HBase
   1. Get the source
      ```
         cd /<source_root>/
@@ -53,17 +61,12 @@ _**General Notes:**_
 
        _**Note:**_ 
 
-       * There are some test cases which require `HADOOP_USER_NAME`environment variable set ( for IBM java only)
-
-        ```
-        export HADOOP_USER_NAME="hadoop"
-        ```  
        * Following test failures are observed on s390x and investigation is in progress
 
           * org.apache.hadoop.hbase.filter.TestFuzzyRowFilter (fails consistently with openjdk)
           * org.apache.hadoop.hbase.thrift.TestThriftHttpServer (fails intermittently with openjdk and IBM java)
 
-### Step 3: Start HBase shell
+### Step 4: Start HBase shell
 
   1. HBase needs a native library (libjffi-1.0.so: java foreign language interface). Get `jffi` source code and build with `ant`
 
@@ -131,25 +134,12 @@ _**General Notes:**_
 
       ```
 
-      ```diff
-         CFLAGS += -mwin32 -D_JNI_IMPLEMENTATION_
-         LDFLAGS += -Wl,--add-stdcall-alias
-         PICFLAGS=
--    SOFLAGS += -shared -mimpure-text -static-libgcc
-+    SOFLAGS += -shared -static-libgcc
-         PREFIX =
-         LIBEXT = dll
-      endif
-
-
-      ```
-
   4. Build jffi 
 
      ```
         ant
      ```
-     _**Note:** There are some test case failures. The jar file is created in `/<source_root>/jffi-1.0.0/build/jni/libjffi-1.0.so`_ 
+     _**Note:** There are some test case failures. The library file is created in `/<source_root>/jffi-1.0.0/build/jni/libjffi-1.0.so`_ 
 
   5. Modify `jruby-complete-1.6.8.jar` 
 
