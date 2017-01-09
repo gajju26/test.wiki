@@ -10,7 +10,7 @@ _**General Notes:**_
 
 ### Prerequisites:
 
-*  With IBM JDK   
+*  For builds using IBM JDK  
 
       * HBase needs Hadoop jar while building. To build HBase with IBM jdk, Hadoop (2.5.1) should be built first with IBM jdk. If it not compiled then while starting the HBase shell, it will throw an error message saying `Unable to find JAAS classes:com.ibm.security.auth.LinuxPrincipal`
 
