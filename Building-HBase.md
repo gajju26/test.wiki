@@ -18,23 +18,23 @@ _**General Notes:**_
   * With IBM SDK
 
     ```bash
-    sudo yum install -y git wget tar make gcc java-1.8.0-ibm java-1.8.0-ibm-devel
+    sudo yum install -y git wget tar make gcc java-1.8.0-ibm java-1.8.0-ibm-devel ant
     ```
 * RHEL (7.1, 7.2, 7.3)
   * With IBM SDK
     ```bash
-    sudo yum install -y git wget tar make gcc maven java-1.8.0-ibm java-1.8.0-ibm-devel
+    sudo yum install -y git wget tar make gcc maven java-1.8.0-ibm java-1.8.0-ibm-devel ant
     ```
 
   * With OpenJDK
     ```bash
-    sudo yum install -y git wget tar make gcc maven java-1.8.0-openjdk.s390x java-1.8.0-openjdk-devel.s390x
+    sudo yum install -y git wget tar make gcc maven java-1.8.0-openjdk.s390x java-1.8.0-openjdk-devel.s390x ant
     ```
 
 * SLES (11 SP4, 12)
   * With IBM SDK
     ```bash
-    sudo zypper install git wget tar make gcc 
+    sudo zypper install git wget tar make gcc ant
     ```
 
     Download IBM Java 8 sdk binary from [IBM SDK 8](https://developer.ibm.com/javasdk/downloads/) and follow the instructions as per given in the link.  
@@ -42,28 +42,28 @@ _**General Notes:**_
 * SLES (12 SP1, 12 SP2)
   * With IBM SDK
     ```bash
-    sudo zypper install git wget tar make gcc java-1_8_0-ibm java-1_8_0-ibm-devel
+    sudo zypper install git wget tar make gcc java-1_8_0-ibm java-1_8_0-ibm-devel ant
     ```
 
   * With OpenJDK
     ```bash
-    sudo zypper install git wget tar make gcc java-1_8_0-openjdk java-1_8_0-openjdk-devel
+    sudo zypper install git wget tar make gcc java-1_8_0-openjdk java-1_8_0-openjdk-devel ant
     ```
 
-* Ubuntu (16.04)	
+* Ubuntu (16.04, 16.10)	
   * With IBM SDK   
     ```bash
     sudo apt-get update
-    sudo apt-get install -y git wget maven tar make gcc
-	```
+    sudo apt-get install -y git wget maven tar make gcc ant
+    ```
 
     Download IBM Java 8 sdk binary from [IBM SDK 8](https://developer.ibm.com/javasdk/downloads/) and follow the instructions as per given in the link.
 
   * With OpenJDK
     ```bash
     sudo apt-get update
-    sudo apt-get install -y git openjdk-8-jdk wget maven tar make gcc
-	```
+    sudo apt-get install -y git openjdk-8-jdk wget maven tar make gcc ant
+    ```
 
 ####1.2) Download and install maven (for SLES and RHEL 6.8)
   ```bash
@@ -77,7 +77,7 @@ _**General Notes:**_
   ```bash
   export JAVA_HOME=<path to java>
   export PATH=$JAVA_HOME/bin:$PATH 
-  export PATH=$JAVA_HOME/bin:/<source_root>/apache-maven-3.3.3/bin:$PATH #(for SLES and RHEL 6.8)
+  export PATH=$JAVA_HOME/bin:/<source_root>/apache-maven-3.3.9/bin:$PATH #(for SLES and RHEL 6.8)
   export HADOOP_USER_NAME="hadoop" #(Only with IBM SDK)
   ```
 
@@ -106,7 +106,7 @@ _**General Notes:**_
 
   _**Note:** Following test failures are observed on s390x_
   
-  * With OpenJDK
+  * Tests which are failing with OpenJDK consistently 
     * org.apache.hadoop.hbase.filter.TestFuzzyRowFilter: This test fails with OpenJDK 8 due to function `java.nio.Bits.unaligned()` doesn't return true on s390x. This issue is tracked by this [link](http://mail.openjdk.java.net/pipermail/jdk8u-dev/2017-February/006396.html).  
 
     * org.apache.hadoop.hbase.procedure2.store.TestProcedureStoreTracker: This test fails with OpenJDK 8 due to time out. Increasing `surefire.timeout` value in pom.xml to around 9000, resolves this test case.
@@ -120,21 +120,26 @@ _**General Notes:**_
        <test.exclude.pattern></test.exclude.pattern>
        ```
 
-    * org.apache.hadoop.hbase.client.TestAsyncProcess: This test fails with OpenJDK 8 due to time out. To fix this test, you can increase timeout as follows.
+  * Tests which are failing with OpenJDK 8 and IBM SDK intermittently 
 
-     ```diff
---- a/hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestAsyncProcess.java
-+++ b/hbase-client/src/test/java/org/apache/hadoop/hbase/client/TestAsyncProcess.java
-@@ -405,7 +405,7 @@ public class TestAsyncProcess {
-   }
+      _**Note:** The following is a list of tests which are passed after either increasing the timeout value or rerunning individual test._ 
 
-   @Rule
--  public Timeout timeout = Timeout.millis(10000); // 10 seconds max per method tested
-+  public Timeout timeout = Timeout.millis(1000000); // 10 seconds max per method tested
-
-   @Test
-   public void testSubmit() throws Exception {
-     ```
+    * org.apache.hadoop.hbase.client.TestAsyncProcess
+    * org.apache.hadoop.hbase.TestChoreService
+    * org.apache.hadoop.hbase.util.TestWeakObjectPool
+    * org.apache.hadoop.hbase.TestTimeout
+    * org.apache.hadoop.hbase.io.hfile.TestHFileEncryption
+    * org.apache.hadoop.hbase.master.balancer.TestRegionLocationFinder
+    * org.apache.hadoop.hbase.regionserver.TestScanner
+    * org.apache.hadoop.hbase.ipc.TestAsyncIPC
+    * org.apache.hadoop.hbase.security.TestSecureRPC
+    * org.apache.hadoop.hbase.TestJMXListener
+    * org.apache.hadoop.hbase.coprocessor.TestRegionServerObserver
+    * org.apache.hadoop.hbase.quotas.TestRateLimiter
+    * org.apache.hadoop.hbase.regionserver.TestHeapMemoryManage
+    * org.apache.hadoop.hbase.thrift.TestThriftHttpServer
+    * org.apache.hadoop.hbase.rest.TestDeleteRow
+    * org.apache.hadoop.hbase.rest.TestGetAndPutResource
 
 ##Step 2: Start HBase shell
 
