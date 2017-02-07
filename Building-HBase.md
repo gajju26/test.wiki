@@ -23,18 +23,18 @@ _**General Notes:**_
 * RHEL (7.1, 7.2, 7.3)
   * With IBM SDK
     ```bash
-    sudo yum install -y git wget tar make gcc maven java-1.8.0-ibm java-1.8.0-ibm-devel ant
+    sudo yum install -y git wget tar make gcc maven java-1.8.0-ibm java-1.8.0-ibm-devel ant ant-junit.noarch
     ```
 
   * With OpenJDK
     ```bash
-    sudo yum install -y git wget tar make gcc maven java-1.8.0-openjdk.s390x java-1.8.0-openjdk-devel.s390x ant
+    sudo yum install -y git wget tar make gcc maven java-1.8.0-openjdk.s390x java-1.8.0-openjdk-devel.s390x ant ant-junit.noarch
     ```
 
 * SLES (11 SP4, 12)
   * With IBM SDK
     ```bash
-    sudo zypper install git wget tar make gcc ant
+    sudo zypper install git wget tar make gcc ant ant-junit ant-nodeps awk net-tools
     ```
 
     Download IBM Java 8 sdk binary from [IBM SDK 8](https://developer.ibm.com/javasdk/downloads/) and follow the instructions as per given in the link.  
@@ -42,12 +42,12 @@ _**General Notes:**_
 * SLES (12 SP1, 12 SP2)
   * With IBM SDK
     ```bash
-    sudo zypper install git wget tar make gcc java-1_8_0-ibm java-1_8_0-ibm-devel ant
+    sudo zypper install git wget tar make gcc java-1_8_0-ibm java-1_8_0-ibm-devel ant ant-junit ant-nodeps net-tools
     ```
 
   * With OpenJDK
     ```bash
-    sudo zypper install git wget tar make gcc java-1_8_0-openjdk java-1_8_0-openjdk-devel ant
+    sudo zypper install git wget tar make gcc java-1_8_0-openjdk java-1_8_0-openjdk-devel ant ant-junit ant-nodeps net-tools
     ```
 
 * Ubuntu (16.04, 16.10)	
@@ -150,6 +150,7 @@ _**General Notes:**_
   cd /<source_root>/
   wget https://github.com/jnr/jffi/archive/1.0.0.tar.gz
   tar -xvf 1.0.0.tar.gz
+  tar -xvf 1.0.0 #(for SLES11 SP4)
   cd jffi-1.0.0/
   ```
 
@@ -166,25 +167,7 @@ _**General Notes:**_
 +WFLAGS += -W -Wall -Wno-unused -Wno-parentheses -Wno-unused-parameter
  PICFLAGS = -fPIC
  SOFLAGS = # Filled in for each OS specifically
- FFI_MMAP_EXEC = -DFFI_MMAP_EXEC_WRIT
-@@ -95,7 +95,7 @@ ifeq ($(OS), win64)
-   CFLAGS += -mwin32 -D_JNI_IMPLEMENTATION_
-   LDFLAGS += -Wl,--add-stdcall-alias
-   PICFLAGS=
--  SOFLAGS += -shared -mimpure-text -static-libgcc
-+  SOFLAGS += -shared -static-libgcc
-   PREFIX =
-   JNIEXT=dll
-   AR = x86_64-w64-mingw32-ar
-@@ -131,7 +131,7 @@ ifeq ($(OS), win32)
-   CRTMT.O = $(shell $(CC) -print-file-name=crtmt.o)
-   LDFLAGS += -Wl,--add-stdcall-alias $(CRTMT.O)
-   PICFLAGS=
--  SOFLAGS += -shared -mimpure-text -static-libgcc
-+  SOFLAGS += -shared -static-libgcc
-   PREFIX =
-   JNIEXT=dll
- endif
+
 @@ -170,7 +170,7 @@ ifeq ($(OS), darwin)
  endif
 
@@ -194,15 +177,6 @@ _**General Notes:**_
    CFLAGS += -pthread
  endif
 
-@@ -178,7 +178,7 @@ ifeq ($(OS), solaris)
-   CC = gcc
-   CFLAGS += -D__EXTENSIONS__ -std=c99
-   LD = /usr/ccs/bin/ld
--  SOFLAGS = -shared -static-libgcc -mimpure-text
-+  SOFLAGS = -shared -static-libgcc
-   LIBS += -ldl
-   STRIP = strip
- endif
   ```
 
 * `/<source_root>/jffi-1.0.0/libtest/GNUmakefile` 
