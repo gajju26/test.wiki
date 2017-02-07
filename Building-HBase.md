@@ -18,7 +18,7 @@ _**General Notes:**_
   * With IBM SDK
 
     ```bash
-    sudo yum install -y git wget tar make gcc java-1.8.0-ibm java-1.8.0-ibm-devel ant
+    sudo yum install -y git wget tar make gcc java-1.8.0-ibm java-1.8.0-ibm-devel ant ant-junit.s390x ant-nodeps.s390x
     ```
 * RHEL (7.1, 7.2, 7.3)
   * With IBM SDK
@@ -79,6 +79,7 @@ _**General Notes:**_
   export PATH=$JAVA_HOME/bin:$PATH 
   export PATH=$JAVA_HOME/bin:/<source_root>/apache-maven-3.3.9/bin:$PATH #(for SLES and RHEL 6.8)
   export HADOOP_USER_NAME="hadoop" #(Only with IBM SDK)
+  export ANT_HOME=/usr/share/ant/ #(for SLES11 SP4 and RHEL 6.8)
   ```
 
 ####1.4) Get the HBase source
@@ -153,7 +154,7 @@ _**General Notes:**_
   ```
 
 ####2.2. Edit following files
-* `jni/GNUmakefile`
+* `/<source_root>/jffi-1.0.0/jni/GNUmakefile`
   ```diff
 --- a/jni/GNUmakefile
 +++ b/jni/GNUmakefile
@@ -204,7 +205,7 @@ _**General Notes:**_
  endif
   ```
 
-* `libtest/GNUmakefile` 
+* `/<source_root>/jffi-1.0.0/libtest/GNUmakefile` 
 
   ```diff
 --- a/libtest/GNUmakefile
@@ -222,6 +223,17 @@ _**General Notes:**_
 
  IFLAGS = -I"$(BUILD_DIR)"
 
+  ```
+
+* `/<source_root>/jffi-1.0.0/custom-build.xml` (for SLES11 SP4 and RHEL 6.8)
+
+  ```diff
+--- a/custom-build.xml
++++ b/custom-build.xml
+    <target name="-generate-version" depends="init,-init-vars,-generate-version-source">
+-       <javac target="1.5" destdir="${build.classes.dir}" srcdir="${build.dir}/java"/>
++       <javac target="1.8" destdir="${build.classes.dir}" srcdir="${build.dir}/java"/>
+    </target>
   ```
 
 ####2.4) Build jffi 
