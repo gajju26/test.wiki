@@ -10,6 +10,11 @@ _**General Notes:**_
 * _When following the steps below please use a standard permission user unless otherwise specified._
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writeable directory anywhere you'd like to place it._
 
+### Prerequisites(For IBM SDK only):
+
+  * HBase needs Hadoop jar while building. To build HBase with IBM sdk, Hadoop (2.5.1) should be built first with IBM sdk. If it not compiled then while starting the HBase shell, it will throw an error message saying `Unable to find JAAS classes:com.ibm.security.auth.LinuxPrincipal`
+
+
 ##Step 1: Building and Installing HBase
 
 ####1.1) Install dependencies
