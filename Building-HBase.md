@@ -12,7 +12,7 @@ _**General Notes:**_
 
 ### Prerequisites(For IBM SDK only):
 
-  * HBase needs Hadoop jar while building. To build HBase with IBM sdk, Hadoop (2.5.1) should be built first with IBM sdk. If it not compiled then while starting the HBase shell, it will throw an error message saying `Unable to find JAAS classes:com.ibm.security.auth.LinuxPrincipal`
+  * HBase needs Hadoop jar while building. To build HBase with IBM SDK, Hadoop (2.5.1) should be built first with IBM SDK. If not compiled then while starting the HBase shell, it will throw an error message saying `Unable to find JAAS classes:com.ibm.security.auth.LinuxPrincipal`.
 
 
 ##Step 1: Building and Installing HBase
@@ -149,7 +149,9 @@ _**General Notes:**_
 
 ##Step 2: Start HBase shell
 
-####2.1) HBase needs a native library (libjffi-1.0.so: java foreign language interface). Get `jffi` source code and build with `ant`
+####2.1) Get `jffi` source code 
+
+_**Note:** HBase needs a native library (libjffi-1.0.so: java foreign language interface)_
 
   ```bash
   cd /<source_root>/
@@ -159,7 +161,7 @@ _**General Notes:**_
   cd jffi-1.0.0/
   ```
 
-####2.2. Edit following files
+####2.2) Edit following files
 * `/<source_root>/jffi-1.0.0/jni/GNUmakefile`
   ```diff
 --- a/jni/GNUmakefile
@@ -215,7 +217,7 @@ _**General Notes:**_
     </target>
   ```
 
-####2.4) Build jffi 
+####2.3) Build with ant 
 
   ```bash
   ant
@@ -223,7 +225,7 @@ _**General Notes:**_
 
   _**Note:** There are some test case failures. The library file is created in `/<source_root>/jffi-1.0.0/build/jni/libjffi-1.0.so`_ 
 
-####2.5) Modify `jruby-complete-1.6.8.jar` 
+####2.4) Add `libjffi-1.0.so` to `jruby-complete-1.6.8.jar` for s390x 
 
   ```bash
   mkdir /<source_root>/jar_tmp
@@ -236,7 +238,7 @@ _**General Notes:**_
   mv jruby-complete-1.6.8.jar ~/.m2/repository/org/jruby/jruby-complete/1.6.8/jruby-complete-1.6.8.jar
   ```
 
-####2.6) Start HBase shell
+####2.5) Start HBase shell
    
   ```bash
   cd /<source_root>/hbase
