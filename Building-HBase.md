@@ -42,7 +42,7 @@ _**General Notes:**_
     sudo zypper install git wget tar make gcc ant ant-junit ant-nodeps awk net-tools
     ```
 
-    Download IBM Java 8 sdk binary from [IBM SDK 8](https://developer.ibm.com/javasdk/downloads/) and follow the instructions as per given in the link.  
+    Download [IBM SDK 8](https://developer.ibm.com/javasdk/downloads/) binary and follow the instructions mentioned in the link.  
 
 * SLES (12 SP1, 12 SP2)
   * With IBM SDK
@@ -62,7 +62,7 @@ _**General Notes:**_
     sudo apt-get install -y git wget maven tar make gcc ant
     ```
 
-    Download IBM Java 8 sdk binary from [IBM SDK 8](https://developer.ibm.com/javasdk/downloads/) and follow the instructions as per given in the link.
+    Download [IBM SDK 8](https://developer.ibm.com/javasdk/downloads/) binary and follow the instructions mentioned in the link. 
 
   * With OpenJDK
     ```bash
@@ -99,10 +99,8 @@ _**General Notes:**_
 ####1.5) Build HBase
 
   ```bash
-  mvn package
+  mvn package -DskipTests
   ```
-
-  _**Note:** You may skip the test-cases by appending `-DskipTests` to the build step._ 
 
 ####1.6) Run test cases(Optional)  
 
@@ -113,7 +111,7 @@ _**General Notes:**_
   _**Note:** Following test failures are observed on s390x_
   
   * Tests which are failing with OpenJDK consistently 
-    * org.apache.hadoop.hbase.filter.TestFuzzyRowFilter: This test fails with OpenJDK 8 due to function `java.nio.Bits.unaligned()` doesn't return true on s390x. This issue is tracked by this [link](http://mail.openjdk.java.net/pipermail/jdk8u-dev/2017-February/006396.html).  
+    * org.apache.hadoop.hbase.filter.TestFuzzyRowFilter: This test fails with OpenJDK 8 because function `java.nio.Bits.unaligned()` doesn't return true on s390x. This issue is been tracked [here](http://mail.openjdk.java.net/pipermail/jdk8u-dev/2017-February/006396.html).  
 
     * org.apache.hadoop.hbase.procedure2.store.TestProcedureStoreTracker: This test fails with OpenJDK 8 due to time out. Increasing `surefire.timeout` value in pom.xml to around 9000, resolves this test case.
        ```diff
