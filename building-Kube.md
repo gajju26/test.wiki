@@ -41,9 +41,6 @@ _**General Notes:**_
 ```bash
 export GOPATH=/<source_root>/kubernetes
 export PATH=$PATH:$GOPATH/bin:$GOPATH/_output/local/go/bin
-export ETCD_UNSUPPORTED_ARCH=s390x
-export KUBE_ENABLE_CLUSTER_DNS=true
-export ENABLE_CLUSTER_DNS=true
 ```
 
 #### 1.3) Clone the source code and replace `sys` package
@@ -91,12 +88,19 @@ make test
 
 _**Note:** Please use root user to run services._
 
-#### 3.1) Install etcd 
+#### 3.1) Set environment variables
+```bash
+export ETCD_UNSUPPORTED_ARCH=s390x
+export KUBE_ENABLE_CLUSTER_DNS=true
+export ENABLE_CLUSTER_DNS=true
+```
+
+#### 3.2) Install etcd 
 * RHEL (7.1, 7.2, 7.3) , SLES (12, 12 SP1, 12 SP2) and Ubuntu (16.04/16.10)
 
   Instructions for building etcd can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-etcd). Make sure etcd binary is available in `PATH` environment variable.
 
-#### 3.2) Create single node Kubernetes cluster 
+#### 3.3) Create single node Kubernetes cluster 
 
   ```bash
   cd /<source_root>/kubernetes
@@ -109,7 +113,7 @@ _**Note:** Please use root user to run services._
 After running the above script, there will be some commands that you will have to run in another terminal to use the newly setup Kubernets cluster. These commands will be displayed after running the script.
 
 ## Step 4: Deploy kube-dns and dnsmasq add-on (Optional)
-_**Note:** This recipe uses s390x docker images available for kube-dns and dnsmasq viz. `gcr.io/google_containers/k8s-dns-kube-dns-s390x:1.14.0` and 'gcr.io/google_containers/k8s-dns-dnsmasq-s390x:1.14.0'_
+_**Note:** This recipe uses s390x docker images available for kube-dns and dnsmasq viz. `gcr.io/google_containers/k8s-dns-kube-dns-s390x:1.14.1` and 'gcr.io/google_containers/k8s-dns-dnsmasq-s390x:1.14.1'_
 
 #### 4.1) Create `dns-addon.yml` file
 
@@ -162,7 +166,7 @@ spec:
     spec:
       containers:
       - name: kubedns
-        image: gcr.io/google_containers/k8s-dns-kube-dns-s390x:1.14.0
+        image: gcr.io/google_containers/k8s-dns-kube-dns-s390x:1.14.1
         resources:
           limits:
             memory: 170Mi
@@ -196,7 +200,7 @@ spec:
           name: dns-tcp-local
           protocol: TCP
       - name: dnsmasq
-        image: gcr.io/google_containers/k8s-dns-dnsmasq-s390x:1.14.0
+        image: gcr.io/google_containers/k8s-dns-dnsmasq-s390x:1.14.1
         livenessProbe:
           httpGet:
             path: /healthz-dnsmasq
@@ -275,5 +279,5 @@ spec:
 If you see the above output that means DNS is working correctly. For more details please follow this [link](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/).
 
 
-##References:
+## References:
 http://kubernetes.io/
