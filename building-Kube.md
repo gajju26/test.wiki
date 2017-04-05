@@ -5,7 +5,7 @@
 
 # Building Kubernetes
 
-The instructions provided below specify the steps to build Kubernetes version v1.5.3 on IBM z Systems for following distributions:
+The instructions provided below specify the steps to build Kubernetes version v1.5.5 on IBM z Systems for following distributions:
 * RHEL (7.1, 7.2, 7.3)
 * SLES (12, 12 SP1, 12 SP2)
 * Ubuntu (16.04, 16.10)
@@ -15,10 +15,10 @@ _**General Notes:**_
 * _A directory `/<source_root>/` will be referred to in these instructions, this is a temporary writable directory anywhere you'd like to place it._
 
 ### Prerequisites:
-* Go (Refer [go](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go-1.7) recipe)  
+* Go (Refer [Go](https://github.com/linux-on-ibm-z/docs/wiki/Building-Go-1.7) recipe)  
 * Docker (Refer instructions mentioned [here](https://www.ibm.com/developerworks/linux/linux390/docker.html))
 
-## Step 1: Building and Installing Kubernetes
+## Step 1: Building Kubernetes
 #### 1.1) Install following dependencies
 
 * RHEL (7.1, 7.2, 7.3)
@@ -68,10 +68,10 @@ touch _output/bin/deepcopy-gen
 touch _output/bin/conversion-gen
 touch _output/bin/defaulter-gen
 touch _output/bin/openapi-gen
-chmod 777 _output/bin/deepcopy-gen
-chmod 777 _output/bin/conversion-gen
-chmod 777 _output/bin/defaulter-gen
-chmod 777 _output/bin/openapi-gen
+chmod u=x _output/bin/deepcopy-gen
+chmod u=x _output/bin/conversion-gen
+chmod u=x _output/bin/defaulter-gen
+chmod u=x _output/bin/openapi-gen
 ```
 
 ## Step 2: Run test suites (Optional)
@@ -96,7 +96,6 @@ export ENABLE_CLUSTER_DNS=true
 ```
 
 #### 3.2) Install etcd 
-* RHEL (7.1, 7.2, 7.3) , SLES (12, 12 SP1, 12 SP2) and Ubuntu (16.04/16.10)
 
   Instructions for building etcd can be found [here](https://github.com/linux-on-ibm-z/docs/wiki/Building-etcd). Make sure etcd binary is available in `PATH` environment variable.
 
@@ -113,11 +112,13 @@ export ENABLE_CLUSTER_DNS=true
 After running the above script, there will be some commands that you will have to run in another terminal to use the newly setup Kubernets cluster. These commands will be displayed after running the script.
 
 ## Step 4: Deploy kube-dns and dnsmasq add-on (Optional)
-_**Note:** This recipe uses s390x docker images available for kube-dns and dnsmasq viz. `gcr.io/google_containers/k8s-dns-kube-dns-s390x:1.14.1` and 'gcr.io/google_containers/k8s-dns-dnsmasq-s390x:1.14.1'_
+_**Note:** This recipe uses s390x docker images available for kube-dns and dnsmasq viz. `gcr.io/google_containers/k8s-dns-kube-dns-s390x:1.14.1` and `gcr.io/google_containers/k8s-dns-dnsmasq-s390x:1.14.1`_
 
 #### 4.1) Create `dns-addon.yml` file
 
-```
+_**Note:** Please create `dns-addon.yml` and `busybox.yaml` in step 4.4 at `/<source_root>/kubernetes/_output/local/go/bin/` location._
+
+```yml
 apiVersion: v1
 kind: Service
 metadata:
@@ -236,13 +237,16 @@ spec:
 
   ```bash
   ./kubectl get pods -o wide -n kube-system
+  ```
+  Output
+  ```bash
   NAME                 READY     STATUS    RESTARTS   AGE       IP           NODE
   kube-dns-v20-*       2/2       Running   0          1m       <SOME-IP>   127.0.0.1
   ```
 
 #### 4.4) Create a simple pod busybox.yaml
 
-```
+```yaml
 apiVersion: v1
 kind: Pod
 metadata:
@@ -263,6 +267,9 @@ spec:
   ```bash
   ./kubectl create -f busybox.yaml
   ./kubectl get pods 
+  ```
+  Output
+  ```bash
   NAME      READY     STATUS    RESTARTS   AGE
   busybox   1/1       Running   0          4m
   ```
@@ -270,6 +277,9 @@ spec:
 #### 4.6) Validate that DNS is working
   ```bash
   ./kubectl exec -ti busybox -- nslookup kubernetes.default
+  ```
+  Output
+  ```bash
   Server:    10.0.0.10
   Address 1: 10.0.0.10 kube-dns.kube-system.svc.cluster.local
 
