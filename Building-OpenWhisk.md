@@ -20,9 +20,9 @@ sduo apt-get install openjdk-8-jdk git docker
 git clone https://github.com/apache/incubator-openwhisk.git
 ```
 #### 1.3) Edit the following files
-* common/scala/Dockerfile
+* `common/scala/Dockerfile`
 ```diff
-  @@ -1,4 +1,4 @@
+@@ -1,4 +1,4 @@
 -FROM buildpack-deps:trusty-curl
 +FROM s390x/buildpack-deps:xenial-curl
 
@@ -49,7 +49,7 @@ git clone https://github.com/apache/incubator-openwhisk.git
    update-alternatives --install "/usr/bin/javac" "javac" "${JAVA_HOME}/bin/javac" 1 && \
 ```
 
-* core/actionProxy/Dockerfile
+* `core/actionProxy/Dockerfile`
 ```diff
 @@ -1,5 +1,5 @@
  # Dockerfile for docker skeleton (useful for running blackbox binaries, scripts, or Python 3 actions) .
@@ -88,7 +88,7 @@ index 93add0f..81ad84f 100644
  RUN update-alternatives --install "/usr/bin/java" "java" "${JRE_HOME}/bin/java" 1 && \
    update-alternatives --install "/usr/bin/javac" "javac" "${JAVA_HOME}/bin/javac" 1 && \
 ```
-* core/nodejs6Action/Dockerfile
+* `core/nodejs6Action/Dockerfile`
 ```diff
 @@ -2,9 +2,9 @@ FROM nodejsactionbase
 
@@ -105,7 +105,7 @@ index 93add0f..81ad84f 100644
  # workaround for this: https://github.com/npm/npm/issues/9863
 ```
 
-* core/nodejsActionBase/Dockerfile
+* `core/nodejsActionBase/Dockerfile`
 ```diff
 @@ -1,4 +1,4 @@
 -FROM buildpack-deps:trusty-curl
@@ -114,7 +114,7 @@ index 93add0f..81ad84f 100644
  ENV DEBIAN_FRONTEND noninteractive
 ```
 
-* core/python2Action/Dockerfile
+* `core/python2Action/Dockerfile`
 ```diff
 @@ -1,5 +1,5 @@
  # Dockerfile for Python 2 actions, similar to the Python 3-based core/pythonAction
@@ -125,7 +125,7 @@ index 93add0f..81ad84f 100644
  RUN apk add --no-cache \
 ```
 
-* core/swift3Action/Dockerfile
+* `core/swift3Action/Dockerfile`
 ```diff
 @@ -1,6 +1,6 @@
  # Dockerfile for swift actions, overrides and extends ActionRunner from actionProxy
@@ -157,6 +157,7 @@ index 93add0f..81ad84f 100644
 
 #### 1.4) Build OpenWhisk
 ```bash
+cd openwhisk
 sudo ./gradlew distDocker
 ```
 
