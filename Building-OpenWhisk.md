@@ -172,8 +172,8 @@ index 93add0f..81ad84f 100644
 +    cd binutils-gdb && git checkout tags/binutils-2_27 && ./configure --prefix=/opt/binutils-2.27 --enable-gold && \
 +    make && make install && export PATH=/opt/binutils-2.27/bin:$PATH && \
 +    cd $HOME && mkdir llvm && cd llvm && git clone https://github.com/linux-on-ibm-z/llvm.git && \
-+    cd llvm && git checkout llvm-for-swift-3.1 && cd tools && git clone https://github.com/linux-on-ibm-z/clang.git && \
-+    cd clang && git checkout clang-for-swift-3.1 && cd ../../projects && git clone https://github.com/linux-on-ibm-z/compiler-rt.git && \
++    cd llvm && git checkout llvm-for-swift-3.0 && cd tools && git clone https://github.com/linux-on-ibm-z/clang.git && \
++    cd clang && git checkout clang-for-swift-3.0 && cd ../../projects && git clone https://github.com/linux-on-ibm-z/compiler-rt.git && \
 +    cd compiler-rt && git checkout compiler-rt-for-swift-3.0 && cd ../.. && cd $HOME/llvm && mkdir build && cd build && \
 +    cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/llvm \
 +      -DPYTHON_INCLUDE_DIR=/usr/include/python2.7 \
@@ -182,14 +182,15 @@ index 93add0f..81ad84f 100644
 +      -DCURSES_LIBRARY=/usr/lib/s390x-linux-gnu/libncurses.so \
 +      -DCURSES_PANEL_LIBRARY=/usr/lib/s390x-linux-gnu/libpanel.so \
 +      ../llvm && make -j4 && make check && make install && \
-+    export PATH=/opt/llvm/bin:$PATH && cd $HOME && mkdir swift31 && cd swift31 && git clone https://github.com/apple/swift.git && cd swift && \
-+    ./utils/update-checkout --clone --tag swift-3.1.1-RELEASE && rm -f ./utils/swift_build_support/__init__.pyc && \
-+    cd ../swift-corelibs-libdispatch && git submodule init && git submodule update --recursive && cd ../swift && \
++    export PATH=/opt/llvm/bin:$PATH && git config --global user.email "you@example.com" && git config --global user.name "Your Name" && cd $HOME && mkdir swift30 && cd swift30 && git clone https://github.com/apple/swift.git && cd swift && \
++    ./utils/update-checkout --clone --tag swift-3.0.1-RELEASE && rm -f ./utils/swift_build_support/__init__.pyc && \
++    cd ../swift-corelibs-libdispatch && git submodule init && git submodule update --recursive && cd ../swift && \  
++    cd ../swiftpm && git cherry-pick ad3228bea5c4919c476e17ae6beca079f1a7845f &&
 +    mkdir /root/mydestdir && export MYDESTDIR=/root/mydestdir && \
-+    cd $HOME/swift31/swift && ./utils/build-script -j 4 -r \
-+        --lldb --foundation --xctest --llbuild --swiftpm --libdispatch -- \
++    cd $HOME/swift30/swift && ./utils/build-script -j 4 -r \
++        --foundation --xctest --llbuild --swiftpm --libdispatch -- \
 +        --verbose-build=1 \
-+        --install-swift --install-foundation --install-xctest --install-llbuild --install-swiftpm --install-libdispatch --install-lldb \
++        --install-swift --install-foundation --install-xctest --install-llbuild --install-swiftpm --install-libdispatch \
 +        --swift-install-components='autolink-driver;compiler;clang-builtin-headers;stdlib;sdk-overlay;license' \
 +        --build-swift-static-stdlib=1 \
 +        --install-prefix=/usr \
@@ -229,6 +230,14 @@ index 93add0f..81ad84f 100644
  RUN touch /swift3Action/spm-build/main.swift
  RUN python /swift3Action/buildandrecord.py; rm /swift3Action/spm-build/.build/release/Action
 ```
+
+* `tools/cli/Dockerfile`
+```diff
+@@ -1,4 +1,4 @@
+-FROM golang:1.8
++FROM s390x/golang:1.8
+```
+
 
 #### 1.4) Build OpenWhisk
 ```bash
