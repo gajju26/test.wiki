@@ -363,3 +363,100 @@ git checkout v7
 make build
 ```
 
+
+#### 2.3) Create `Zookeeper` docker image
+* Use the following Dockerfile to create s390x docker image `zookeeper:3.4.10`. Run `docker build -tag zookeeper:3.4.10 .` command to create the image.zookeeper:3.4.10 .`
+```bash
+# Base Image
+FROM s390x/ubuntu:16.04
+
+# The author
+MAINTAINER LoZ Open Source Ecosystem (https://www.ibm.com/developerworks/community/groups/community/lozopensource)
+
+ENV SOURCE_DIR=/tmp/source  PATH=$PATH:/opt/zookeeper/bin
+WORKDIR $SOURCE_DIR
+
+# Install the build dependencies
+RUN apt-get update && apt-get install -y \
+    ant \
+    dh-autoreconf \
+    git \
+    libcppunit-dev \
+    libcppunit-doc \
+    libtool \
+    make \
+    openjdk-8-jdk \
+    patch \
+    wget \
+
+# Download, build and install Apache ZooKeeper 
+ && git clone https://github.com/apache/zookeeper \
+
+# Build CPP unit test first
+ && cd zookeeper \
+ && git checkout tags/release-3.4.10 \
+ && ant compile_jute  \
+ && cd src/c \
+ && ACLOCAL="aclocal -I /usr/share/aclocal" autoreconf -if \
+ && wget https://issues.apache.org/jira/secure/attachment/12570030/mt_adaptor.c.patch \
+ && patch src/mt_adaptor.c mt_adaptor.c.patch \
+ &&  ./configure && make && make install \
+ && make distclean \
+ && cd ../.. \
+
+# Build Apache ZooKeeper source code
+ && ant jar \
+
+# Copy default config file 
+ && cp conf/zoo_sample.cfg conf/zoo.cfg \
+ && cp -r $SOURCE_DIR/zookeeper /opt/zookeeper \
+ 
+# Clean up of unused packages and source directory.
+ && rm -rf $SOURCE_DIR \
+ && apt-get remove -y \
+    ant \
+    dh-autoreconf \
+    git \
+    libcppunit-dev \
+    libcppunit-doc \
+    libtool \
+    make \
+    patch \
+    wget \
+ && apt-get autoremove -y \
+ && apt autoremove -y \
+ && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Expose ports for Apache ZooKeeper
+EXPOSE 2181 10524
+
+# Start Apache ZooKeeper
+CMD ["zkServer.sh","start-foreground"]
+```
+
+#### 2.3) Create `redis` docker image
+* Use the following Dockerfile to create s390x docker image `redis:3.2.1`. Run `docker build -tag redis:3.2.1 .` command to create the image.
+```bash
+# Base image
+FROM ubuntu:16.04
+
+# The author
+MAINTAINER LoZ Open Source Ecosystem (https://www.ibm.com/developerworks/community/groups/community/lozopensource)
+
+# Install dependencies
+RUN apt-get update && apt-get install -y gcc g++ make tcl git which 
+
+# Clone redis repo and checkout 3.2.1 branch
+RUN git clone --branch 3.2.1 https://github.com/antirez/redis.git && cd redis
+
+# Build redis, run tests
+RUN make distclean && make test && make install
+
+# Expose redis-server port 6379
+EXPOSE 6379
+
+# Start redis-server on container run
+CMD ["redis-server"]
+
+# End of Dockerfile
+```
