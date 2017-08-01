@@ -462,7 +462,7 @@ CMD ["redis-server"]
 ```
 
 #### 2.5) Create `kafka` docker image
-* Use the following Dockerfile to create s390x docker image `kafka:0.9.0`. Run `docker build -tag kafka:0.9.0 .` command to create the image.
+* Use the following Dockerfile to create s390x docker image `kafka:`. Run `docker build -tag kafka: .` command to create the image.
 ```bash
 
 ```
