@@ -434,7 +434,7 @@ EXPOSE 2181 10524
 CMD ["zkServer.sh","start-foreground"]
 ```
 
-#### 2.3) Create `redis` docker image
+#### 2.4) Create `redis` docker image
 * Use the following Dockerfile to create s390x docker image `redis:3.2.1`. Run `docker build -tag redis:3.2.1 .` command to create the image.
 ```bash
 # Base image
@@ -459,4 +459,10 @@ EXPOSE 6379
 CMD ["redis-server"]
 
 # End of Dockerfile
+```
+
+#### 2.5) Create `kafka` docker image
+* Use the following Dockerfile to create s390x docker image `kafka:0.9.0`. Run `docker build -tag kafka:0.9.0 .` command to create the image.
+```bash
+
 ```
