@@ -508,3 +508,179 @@ CMD ["/start.sh"]
 ```
 
 * Build `kafka` docker image using the command `docker build --tag=ches/kafka:0.10.0.1 .`
+
+#### 2.6) For deployment modify some files of OpenWhisks related to ansible tasks
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/apigateway/tasks/deploy.yml`
+```diff
+@@ -1,10 +1,10 @@
+ ---
+ # This role will install apigateway
+
+-- name: "pull the openwhisk/apigateway image"
+-  shell: "docker pull openwhisk/apigateway:{{ apigateway.version }}"
+-  when: apigateway_local_build is undefined
+-  retries: 3
+
+ #temporary pinned to image 0.7.0 until apigateway fixes regressions
+ - name: (re)start apigateway
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/cli/tasks/download_cli.yml`
+```diff
+@@ -5,7 +5,7 @@
+ - name: "download cli (linux) to openwhisk home at {{ openwhisk_home }}"
+   local_action: >
+     get_url
+-    url="https://{{ groups['edge'] | first }}/cli/go/download/linux/amd64/wsk"
++    url="https://{{ groups['edge'] | first }}/cli/go/download/linux/s390x/wsk"
+     dest="{{ openwhisk_home }}/bin/wsk"
+     mode=0755
+     validate_certs=False
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/consul/tasks/deploy.yml`
+```diff
+@@ -24,9 +24,9 @@
+     mode: 0777
+   become: true
+
+-- name: "pull the consul:{{ consul.version }} image"
+-  shell: "docker pull consul:{{ consul.version }}"
+-  retries: 3
+
+ - name: (re)start consul server/agent
+   docker_container:
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/controller/tasks/deploy.yml`
+```diff
+@@ -3,10 +3,10 @@
+
+ - include: docker_login.yml
+
+-- name: "pull the {{ docker_image_tag }} image of controller"
+-  shell: "docker pull {{ docker_registry }}{{ docker_image_prefix }}/controller:{{ docker_image_tag }}"
+-  when: docker_registry != ""
+-  retries: 3
+
+ - name: ensure controller log directory is created with permissions
+   file:
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/couchdb/tasks/deploy.yml`
+```diff
+@@ -15,9 +15,9 @@
+     volume_dir: "{{ instance.volume.fsmount | default( '/mnt/' + group_names|first, true ) }}:/usr/local/var/lib/couchdb"
+   when: (block_device is defined) and (block_device in disk_status.stdout)
+
+-- name: "pull the couchdb:{{ couchdb.version }} image"
+-  shell: "docker pull couchdb:{{ couchdb.version }}"
+-  retries: 3
+
+ - name: (re)start CouchDB
+   docker_container:
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/invoker/tasks/deploy.yml`
+```diff
+@@ -3,25 +3,25 @@
+
+ - include: docker_login.yml
+
+-- name: "pull invoker image with tag {{docker_image_tag}}"
+-  shell: "docker pull {{docker_registry}}{{item}}:{{docker_image_tag}}"
+-  with_items:
+-    - '{{ docker_image_prefix }}/invoker'
+-  when: docker_registry != ""
+-  retries: 3
+
+-- name: "pull runtime action images with tag {{docker_image_tag}}"
+-  shell: "docker pull {{docker_registry}}{{docker_image_prefix}}/{{item}}:{{docker_image_tag}}"
+-  with_items: "{{ runtimesManifest.runtimes.values() | sum(start=[]) | selectattr('deprecated', 'equalto',false)  | map(attribute='image.name') | list | unique }}"
+-  when: docker_registry != ""
+-  retries: 3
+
+-- name: "pull blackboxes action images with tag {{docker_image_tag}}"
+-  shell: "docker pull {{docker_registry}}{{docker_image_prefix}}/{{item.name}}:{{docker_image_tag}}"
+-  with_items:
+-    - "{{ runtimesManifest.blackboxes }}"
+-  when: docker_registry != ""
+-  retries: 3
+
+ - name: determine docker root dir
+   uri:  url="http://{{ inventory_hostname }}:{{ docker.port }}/info" return_content=yes
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/kafka/tasks/deploy.yml`
+```diff
+@@ -1,9 +1,9 @@
+ ---
+ # This role will install Kafka with Zookeeper in group 'kafka' in the environment inventory
+
+-- name: "pull the zookeeper:{{ zookeeper.version }} image"
+-  shell: "docker pull zookeeper:{{ zookeeper.version }}"
+-  retries: 3
+
+ - name: (re)start zookeeper
+   docker_container:
+@@ -22,14 +22,14 @@
+   retries: 36
+   delay: 5
+
+-- name: "pull the ches/kafka:{{ kafka.version }} image"
+-  shell: "docker pull ches/kafka:{{ kafka.version }}"
+-  retries: 3
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/nginx/tasks/deploy.yml`
+```diff
+@@ -32,9 +32,9 @@
+     mode: 0777
+   become: true
+
+-- name: "pull the nginx:{{ nginx.version }} image"
+-  shell: "docker pull nginx:{{ nginx.version }}"
+-  retries: 3
+
+ - name: (re)start nginx
+   docker_container:
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/roles/redis/tasks/deploy.yml`
+```diff
+@@ -1,9 +1,9 @@
+ ---
+ # This role will install redis
+
+-- name: "pull the redis:{{ redis.version }} image"
+-  shell: "docker pull redis:{{ redis.version }}"
+-  retries: 3
+
+ - name: (re)start redis
+   docker_container:
+```
+
+* Modify `<source_root>/workspace/incubator-openwhisk/ansible/tasks/installOpenwhiskCatalog.yml`
+```diff
+@@ -29,6 +29,7 @@
+     version: "{{ version }}"
+
+ - name: install the catalog from the catalog location
+-  shell: ./installCatalog.sh {{ catalog_auth_key }} {{ api_host }} {{ catalog_namespace }} {{ cli.path }} chdir="{{ catalog_location }}/packages"
++  shell: ./installCatalog.sh {{ catalog_auth_key }} {{ api_host }} {{ cli.path }} chdir="{{ catalog_location }}/packages"
+   environment:
+     OPENWHISK_HOME: "{{ openwhisk_home }}"
+```
+
+#### 2.7) Run following command to deploy OpenWhisk on a single host 
+```bash
+cd <source_root>/workspace/incubator-openwhisk/ansible
+ansible-playbook prereq.yml
+ansible-playbook setup.yml
+ansible-playbook couchdb.yml
+ansible-playbook initdb.yml
+ansible-playbook wipe.yml
+ansible-playbook apigateway.yml
+ansible-playbook openwhisk.yml
+ansible-playbook postdeploy.yml
+```
