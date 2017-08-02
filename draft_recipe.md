@@ -462,7 +462,49 @@ CMD ["redis-server"]
 ```
 
 #### 2.5) Create `kafka` docker image
-* Use the following Dockerfile to create s390x docker image `kafka:`. Run `docker build -tag kafka: .` command to create the image.
+* Download the source code
 ```bash
-
+cd <source_root>/workspace
+git clone https://github.com/ches/docker-kafka.git
+cd docker-kafka
+git checkout 0.10.0.1
 ```
+
+* Replace Dockerfile content by the following content 
+```bash
+FROM s390x/ubuntu:16.04
+
+# Author
+MAINTAINER LoZ Open Source Ecosystem (https://www.ibm.com/developerworks/community/groups/community/lozopensource)
+
+# The Scala 2.11 build is currently recommended by the project.
+ENV KAFKA_VERSION=0.10.0.1 KAFKA_SCALA_VERSION=2.11 JMX_PORT=7203
+
+RUN mkdir /data /logs
+
+# Install dependencies
+RUN apt-get update &&  apt-get install -y git wget unzip openjdk-8-jdk && wget https://services.gradle.org/distributions/gradle-2.5-bin.zip && unzip gradle-2.5-bin.zip
+
+ENV PATH $PATH:/gradle-2.5/bin
+ENV KAFKA_VERSION=0.10.0.1 KAFKA_SCALA_VERSION=2.11 JMX_PORT=7203
+RUN mkdir /data /logs
+WORKDIR /
+# Download the required version of the Apache Kafka source
+RUN git clone -b 0.10.0.1  https://github.com/apache/kafka && sed -i 's/1.1.1.7/1.1.2/' kafka/build.gradle && sed -i 's/Xss2m/Xss256m/' kafka/build.gradle && cd kafka && gradle && gradle jar
+
+ADD config /kafka/config
+ADD start.sh /start.sh
+ENV PATH /kafka/bin:$PATH
+EXPOSE 9092 ${JMX_PORT}
+VOLUME [ "/data", "/logs" ]
+
+CMD ["/start.sh"]
+
+# This dockerfile does not have a CMD statement as the image is intended to be
+# used as a base for building an application. If desired it may also be run as
+# a container e.g. as shown in the header comment above.
+
+# End of Dockerfile.
+```
+
+* Build `kafka` docker image using the command `docker build --tag=ches/kafka:0.10.0.1 .`
